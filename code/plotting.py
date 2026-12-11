@@ -100,3 +100,104 @@ def plot_fx_date_shift(ecb, yahoo, start, end, event):
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2)
     ax.set_title("The ECB rate shows the shock on the right day, Yahoo one day late")
     return fig
+
+
+def _rebased(series, start, end):
+    """Series between two dates, rebased to 100 on the first day."""
+    s = series.loc[start:end].dropna()
+    return 100 * s / s.iloc[0]
+
+
+def plot_spinoffs(holcim, sika, amrize_date, novartis, sandoz_date, days=30):
+    """Two spin-offs: not adjusted by Yahoo (Holcim) vs adjusted (Novartis)."""
+    fig, (left, right) = plt.subplots(1, 2, figsize=(7, 3.2), sharey=True)
+    for ax, date, series, title in [
+        (left, amrize_date, {"Holcim (excluded)": (holcim, MUTED),
+                             "Sika (kept)": (sika, COLORS["cyclical"])},
+         "Amrize spin-off: not adjusted"),
+        (right, sandoz_date, {"Novartis": (novartis, COLORS["defensive"])},
+         "Sandoz spin-off: adjusted"),
+    ]:
+        date = pd.Timestamp(date)
+        start, end = date - pd.Timedelta(days=days), date + pd.Timedelta(days=days)
+        for label, (s, color) in series.items():
+            ax.plot(_rebased(s, start, end), color=color, label=label)
+        ax.axvline(date, color=INK_2, linestyle=(0, (6, 4)), linewidth=1.2, zorder=0)
+        ax.set_title(title + " (" + date.strftime("%d %b %Y") + ")", fontsize=9)
+        ax.xaxis.set_major_locator(mdates.WeekdayLocator(byweekday=mdates.MO, interval=2))
+        ax.xaxis.set_major_formatter(mdates.DateFormatter("%d %b"))
+        ax.legend(loc="lower left")
+    left.set_ylabel("Adjusted price (first day = 100)")
+    fig.suptitle("Yahoo adjusts some spin-offs but not others: each stock must be checked",
+                 x=0.01, ha="left", fontweight="bold", fontsize=10)
+    fig.tight_layout()
+    return fig
+
+
+def plot_betas(table, defensive, cyclical, title="Weekly betas: three estimates per stock"):
+    """Dot plot: one row per stock, one marker per beta estimate."""
+    markers = {"Pre-sample (2005-2009), vs SMI": "o",
+               "Sample (2010-2026), vs SMI": "s",
+               "Sample (2010-2026), vs equal-weighted": "D"}
+    order = table.mean(axis=1).sort_values().index
+    color = {t: COLORS["defensive"] if t in defensive else
+                COLORS["cyclical"] if t in cyclical else MUTED for t in order}
+
+    fig, ax = plt.subplots(figsize=(7, 3.6))
+    ax.axvline(1, color=INK_2, linestyle=(0, (6, 4)), linewidth=1.2, zorder=0)
+    for y, ticker in enumerate(order):
+        row = table.loc[ticker].dropna()
+        ax.plot([row.min(), row.max()], [y, y], color=GRID, linewidth=3, zorder=1)
+        for col, value in row.items():
+            offset = (list(markers).index(col) - 1) * 0.18     # small vertical shift: no hidden marker
+            ax.plot(value, y + offset, marker=markers[col], linestyle="none", markersize=6,
+                    color=color[ticker], markeredgecolor="white", markeredgewidth=1, zorder=2)
+    names = {**config.DEFENSIVE, **config.CYCLICAL,
+             config.ROBUSTNESS_SWAP["in"]: "BKW (robustness only)"}
+    ax.set_yticks(range(len(order)), [names.get(t, t) for t in order])
+    ax.grid(axis="y", visible=False)
+    ax.grid(axis="x", color=GRID)
+    ax.set_xlabel("Weekly beta")
+    handles = [plt.Line2D([], [], marker=m, linestyle="none", color=INK_2, label=k)
+               for k, m in markers.items()]
+    handles += [plt.Line2D([], [], marker="o", linestyle="none", color=COLORS[b], label=b.capitalize())
+                for b in ("defensive", "cyclical")]
+    handles += [plt.Line2D([], [], marker="o", linestyle="none", color=MUTED, label="Robustness only")]
+    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=3)
+    ax.set_title(title)
+    return fig
+
+
+def plot_rolling_betas(rolling, defensive, cyclical,
+                       title="Rolling 2-year betas: basket mean and range of members"):
+    """Average 2-year rolling beta of each basket, with the range of its members."""
+    fig, ax = plt.subplots()
+    ax.axhline(1, color=INK_2, linestyle=(0, (6, 4)), linewidth=1.2, zorder=0)
+    for name, members in [("defensive", list(defensive)), ("cyclical", list(cyclical))]:
+        b = rolling[members].dropna(how="all")
+        ax.fill_between(b.index, b.min(axis=1), b.max(axis=1),
+                        color=COLORS[name], alpha=0.12, linewidth=0)
+        ax.plot(b.mean(axis=1), color=COLORS[name], label=f"{name.capitalize()} basket (mean, range)")
+    ax.set_ylabel("Rolling beta (104 weeks)")
+    ax.legend(loc="upper left")
+    ax.set_title(title)
+    return fig
+
+
+def plot_snb_vs_saron(snb_rate, saron, start, end,
+                      title="SNB rate used in the model and SARON, the market rate it steers"):
+    """Spliced SNB rate (step line) against SARON, the market rate it steers."""
+    fig, ax = plt.subplots()
+    ax.plot(saron.loc[start:end].dropna(), color=COLORS["reference"], linewidth=1.2,
+            label="SARON (market overnight rate)")
+    ax.plot(snb_rate.loc[start:end], color=INK, drawstyle="steps-post",
+            label="SNB rate used in the model (Libor range midpoint, then policy rate)")
+    ax.axvline(pd.Timestamp(config.SNB_POLICY_RATE_START), color=INK_2,
+               linestyle=(0, (6, 4)), linewidth=1.2, zorder=0)
+    ax.annotate("SNB policy rate\nintroduced", xy=(pd.Timestamp(config.SNB_POLICY_RATE_START),
+                ax.get_ylim()[1]), xytext=(6, -4), textcoords="offset points",
+                va="top", fontsize=8, color=INK_2)
+    ax.set_ylabel("Percent")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=1)
+    ax.set_title(title)
+    return fig
