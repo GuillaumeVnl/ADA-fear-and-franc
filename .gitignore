@@ -4,3 +4,7 @@ __pycache__/
 .vscode/
 .DS_Store
 .env
+scratch/
+data/raw/yahoo
+data/processed/*
+!data/processed/.gitkeep
