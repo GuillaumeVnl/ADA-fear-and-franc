@@ -12,6 +12,7 @@ typed, reviewed and annotated by the author.
 """
 import io
 
+import numpy as np
 import pandas as pd
 import requests
 import yfinance as yf
@@ -155,3 +156,37 @@ def build_snb_rate(official, daily):
     rate = steps.reindex(days).ffill()
     rate.loc[start:] = policy.reindex(days).ffill().loc[start:]
     return rate.to_frame(name="snb_rate")
+
+
+
+# ---------------------------------------------------------------------------
+# 7. Data fingerprint (Yahoo data are re-downloaded by whoever runs the code)
+# ---------------------------------------------------------------------------
+def fingerprint(df):
+    """Dates, counts and daily-return statistics of each series.
+
+    Built on returns, not price levels: Yahoo rescales past adjusted prices
+    whenever a new dividend is paid, but returns stay the same.
+    """
+    returns = np.log(df).diff()
+    fp = summarize(df)
+    fp["mean_return"] = returns.mean()
+    fp["std_return"] = returns.std()
+    return fp
+
+
+def compare_fingerprints(current, reference, tol=1e-6):
+    """List every difference between a new fingerprint and the saved one."""
+    issues = []
+    for ticker in reference.index:
+        if ticker not in current.index:
+            issues.append(f"{ticker}: missing")
+            continue
+        cur, ref = current.loc[ticker], reference.loc[ticker]
+        for col in ["first_date", "last_date", "n_obs", "inner_gaps"]:
+            if str(cur[col])[:10] != str(ref[col])[:10]:
+                issues.append(f"{ticker}: {col} {ref[col]} -> {cur[col]}")
+        for col in ["mean_return", "std_return"]:
+            if abs(cur[col] - ref[col]) > tol:
+                issues.append(f"{ticker}: {col} {ref[col]:.6f} -> {cur[col]:.6f}")
+    return issues
