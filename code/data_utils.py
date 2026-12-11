@@ -89,6 +89,17 @@ def summarize(df):
     })
 
 
+def extreme_days(prices):
+    """Worst and best daily return of each series, with their dates."""
+    daily = prices.pct_change(fill_method=None)
+    return pd.DataFrame({
+        "worst_day": daily.idxmin(),
+        "worst_return": daily.min(),
+        "best_day": daily.idxmax(),
+        "best_return": daily.max(),
+    })
+
+
 
 # ---------------------------------------------------------------------------
 # 5. ECB: EUR/CHF reference rate
