@@ -115,7 +115,20 @@ WEEK_END = "W-FRI"          # stock returns from Friday close to Friday close
 VIX_OBS_DAY = "THU"         # VIX closes 22:15 CET, after SIX (17:30) -> we use Thursday
 EURCHF_OBS_DAY = "FRI"      # ECB fixing 14:10 CET, published 16:00 CET -> before SIX close
 AVG_WINDOW = 4              # 4-week averages (EUR/CHF return, VIX change)
-RATE_CHANGE_WINDOW = 13     # 13-week change in the SNB policy rate
+RATE_CHANGE_WINDOW = 13 
+
+# Model inputs, all known at the Friday close of week t (fixed before any result)
+FEATURES = (
+    "eurchf_ret",       # weekly log return of EUR/CHF (ECB Friday fixing)
+    "eurchf_ret_4w",    # its average over the last 4 weeks
+    "vix_level",        # VIX at the Thursday close
+    "vix_change",       # weekly log change of the VIX
+    "vix_change_4w",    # its average over the last 4 weeks
+    "snb_change_13w",   # change of the SNB rate over the last 13 weeks (pp)
+    "vix_high",         # regime dummy: VIX above VIX_THRESHOLD
+    "eurchf_floor",     # regime dummy: EUR/CHF floor in force
+)
+TARGET = "defensive_wins_next"   # 1 if the defensive basket beats the cyclical one in week t+1    # 13-week change in the SNB policy rate
 
 # ---------------------------------------------------------------------------
 # 6. Models and evaluation
@@ -138,3 +151,5 @@ for name, (start, end) in CRISIS_WINDOWS.items():
     assert start < end, f"Crisis window '{name}' ends before it starts"
 assert list(SNB_RANGE_CHANGE_DATES) == sorted(SNB_RANGE_CHANGE_DATES), "SNB dates must be in order"
 assert SNB_RANGE_CHANGE_DATES[-1] < SNB_POLICY_RATE_START, "Range changes precede the policy rate"
+assert len(set(FEATURES)) == len(FEATURES), "Duplicate feature name"
+assert TARGET not in FEATURES, "The target cannot be a feature"
