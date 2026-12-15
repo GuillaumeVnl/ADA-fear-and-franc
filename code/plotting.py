@@ -13,6 +13,8 @@ import matplotlib as mpl
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import pandas as pd
+import numpy as np
+from matplotlib.colors import LinearSegmentedColormap
 
 import config
 
@@ -30,6 +32,19 @@ INK_2 = "#666666"   # axis labels, ticks, notes
 GRID = "#e7e7e7"    # gridlines
 AXIS = "#c2c2c2"    # axis lines
 SHADE = "#efefef"   # shaded periods (regimes, crises)
+NEGATIVE = "#ec4647"  # red pole of the diverging scale (correlations)
+
+# Readable names of the model inputs (config.FEATURES)
+FEATURE_LABELS = {
+    "eurchf_ret": "EUR/CHF return",
+    "eurchf_ret_4w": "EUR/CHF return, 4-week avg",
+    "vix_level": "VIX level",
+    "vix_change": "VIX change",
+    "vix_change_4w": "VIX change, 4-week avg",
+    "snb_change_13w": "SNB rate change, 13 weeks",
+    "vix_high": "VIX above 25",
+    "eurchf_floor": "EUR/CHF floor in force",
+}
 
 
 def set_style():
@@ -199,5 +214,107 @@ def plot_snb_vs_saron(snb_rate, saron, start, end,
                 va="top", fontsize=8, color=INK_2)
     ax.set_ylabel("Percent")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=1)
+    ax.set_title(title)
+    return fig
+
+# ---------------------------------------------------------------------------
+# 3. Exploration figures (04_explore)
+# ---------------------------------------------------------------------------
+def _runs(flag):
+    """(first, last) Friday of each run of consecutive weeks where flag == 1."""
+    flag = flag.astype(bool)
+    run_id = (flag != flag.shift()).cumsum()
+    return [(g.index[0], g.index[-1]) for _, g in flag[flag].groupby(run_id[flag])]
+
+
+def _shade_weeks(ax, flag, label):
+    """Grey band over each run of flagged weeks (a week runs Saturday to Friday)."""
+    for i, (first, last) in enumerate(_runs(flag)):
+        ax.axvspan(first - pd.Timedelta(days=6), last, color=SHADE, linewidth=0,
+                   zorder=0, label=label if i == 0 else None)
+
+
+def _mark_holdout(ax, start):
+    """Dashed vertical line where the hold-out period begins."""
+    ax.axvline(start, color=INK_2, linestyle=(0, (6, 4)), linewidth=1.2, zorder=1)
+    ax.annotate("Hold-out\nstarts", xy=(start, 1), xycoords=("data", "axes fraction"),
+                xytext=(5, -2), textcoords="offset points", va="top", fontsize=8, color=INK_2)
+
+def plot_cumulative(baskets, vix_high, holdout_start,
+                    title="Cumulative performance of the two baskets (weeks with VIX above 25 shaded)"):
+    """Growth of 100 invested in each basket, from weekly log returns."""
+    fig, ax = plt.subplots()
+    _shade_weeks(ax, vix_high, "VIX above 25")
+    for name in ("defensive", "cyclical"):
+        growth = 100 * np.exp(baskets[name].cumsum())
+        ax.plot(growth, color=COLORS[name], label=f"{name.capitalize()} basket")
+    _mark_holdout(ax, holdout_start)
+    ax.set_ylabel("Value of 100 invested (log returns, no costs)")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=3)
+    ax.set_title(title)
+    return fig
+
+def plot_predictors(eurchf, vix, snb, floor, title="The three predictors, weekly values used by the models"):
+    """Small multiples: EUR/CHF, VIX and SNB rate on a shared time axis."""
+    fig, axes = plt.subplots(3, 1, figsize=(7, 5.6), sharex=True)
+    panels = [
+        (eurchf, "EUR/CHF (ECB, Friday)", "CHF per EUR", None),
+        (vix, f"VIX (Thursday close), dashed line = threshold {config.VIX_THRESHOLD:.0f}",
+         "Index points", config.VIX_THRESHOLD),        (snb, "SNB rate (Friday)", "Percent", 0.0),
+    ]
+    for ax, (series, name, unit, line) in zip(axes, panels):
+        ax.plot(series, color=INK, linewidth=1.2,
+                drawstyle="steps-post" if series is snb else "default")
+        if line is not None:
+            ax.axhline(line, color=INK_2, linestyle=(0, (6, 4)), linewidth=1, zorder=0)
+        ax.set_title(name, fontsize=9)
+        ax.set_ylabel(unit)
+    start, end = (pd.Timestamp(d) for d in floor)
+    axes[0].axvspan(start, end, color=SHADE, linewidth=0, zorder=0)
+    axes[0].annotate("Floor at 1.20", xy=(start, 0), xycoords=("data", "axes fraction"),
+                     xytext=(4, 3), textcoords="offset points", va="bottom", fontsize=8, color=INK_2)
+    fig.suptitle(title, x=0.01, ha="left", fontweight="bold", fontsize=10)
+    fig.tight_layout()
+    return fig
+
+def plot_rolling_share(spread, holdout_start, window=52,
+                       title="Share of weeks in which the defensive basket beats the cyclical one (rolling 52 weeks)"):
+    """Rolling share of weeks with a positive spread, against 50% and the full-sample share."""
+    share = (spread > 0).astype(float).rolling(window).mean().dropna()
+    fig, ax = plt.subplots()
+    ax.axhline(0.5, color=INK_2, linestyle=(0, (6, 4)), linewidth=1.2, zorder=0)
+    ax.axhline((spread > 0).mean(), color=COLORS["reference"], linewidth=1.2, zorder=0,
+               label=f"Full-sample share ({(spread > 0).mean():.1%})")
+    ax.plot(share, color=COLORS["defensive"], label=f"Rolling {window}-week share")
+    _mark_holdout(ax, holdout_start)
+    ax.yaxis.set_major_formatter(mpl.ticker.PercentFormatter(1.0, decimals=0))
+    ax.set_ylabel("Weeks won by the defensive basket")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=2)
+    ax.set_title(title)
+    return fig
+
+def plot_correlations(corr, title="Correlations between the model inputs (training weeks)"):
+    """Lower-triangle heatmap without the diagonal, diverging red - grey - blue scale."""
+    cmap = LinearSegmentedColormap.from_list(
+        "div", [NEGATIVE, SHADE, COLORS["defensive"]]).with_extremes(bad="white")
+    sub = corr.iloc[1:, :-1]                               # drop the 1.00 diagonal
+    values = sub.to_numpy().copy()
+    values[np.triu_indices_from(values, k=1)] = np.nan      # keep each pair once
+    rows = [FEATURE_LABELS.get(c, c) for c in sub.index]
+    cols = [FEATURE_LABELS.get(c, c) for c in sub.columns]
+
+    fig, ax = plt.subplots(figsize=(6.4, 5))
+    image = ax.imshow(values, cmap=cmap, vmin=-1, vmax=1)
+    for i in range(len(rows)):
+        for j in range(i + 1):
+            v = values[i, j]
+            ax.text(j, i, f"{v:.2f}", ha="center", va="center", fontsize=7.5, color=INK)
+    ax.set_xticks(range(len(cols)), cols, rotation=40, ha="right")
+    ax.set_yticks(range(len(rows)), rows)
+    ax.grid(False)
+    ax.spines[:].set_visible(False)
+    bar = fig.colorbar(image, ax=ax, shrink=0.7)
+    bar.outline.set_visible(False)
+    bar.set_label("Correlation")
     ax.set_title(title)
     return fig

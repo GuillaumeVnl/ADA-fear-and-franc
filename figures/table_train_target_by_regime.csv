@@ -1,0 +1,5 @@
+regime,group,weeks,share_defensive_wins
+VIX above 25,in regime,109,0.42201834862385323
+VIX above 25,outside,593,0.4873524451939292
+EUR/CHF floor,in regime,175,0.48
+EUR/CHF floor,outside,527,0.476280834914611

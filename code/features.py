@@ -2,8 +2,8 @@
 features.py -> from daily prices to weekly returns, and the measures built on them.
 
 PART 1. Weekly returns and market betas (used by the data audit).
-PART 2: baskets, target, predictors and the full weekly dataset (03_build_dataset).
-
+PART 2: baskets, target, predictors and the full weekly dataset (03_build_dataset),
+        and the chronological hold-out split (used from 04_explore on).
 Code written with the assistance of Claude (Anthropic, Claude Opus 5.5);
 typed, reviewed and annotated by the author.
 """
@@ -154,3 +154,15 @@ def build_dataset(stocks_daily, eurchf_daily, vix_daily, snb_daily,
     for col in ["vix_high", "eurchf_floor", config.TARGET]:
         data[col] = data[col].astype(int)
     return data
+
+# ---------------------------------------------------------------------------
+# 8. Chronological hold-out split
+# ---------------------------------------------------------------------------
+def holdout_split(data):
+    """First weeks for training and validation, last HOLDOUT_FRACTION for the final test.
+
+    Chronological, never shuffled: the hold-out is the most recent period.
+    """
+    n_train = int(len(data) * (1 - config.HOLDOUT_FRACTION))
+    return data.iloc[:n_train], data.iloc[n_train:]
+    
