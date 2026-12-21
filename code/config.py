@@ -135,6 +135,9 @@ TARGET = "defensive_wins_next"   # 1 if the defensive basket beats the cyclical 
 # ---------------------------------------------------------------------------
 MODELS = ("logit", "tree", "random_forest", "mlp")  # k-NN (initially proposed) replaced by a small neural net
 HOLDOUT_FRACTION = 0.20   # last 20% of weeks, scored once at the very end
+N_VALIDATION_FOLDS = 8  # walk-forward tuning, 8 validation blocks...
+VALIDATION_WEEKS = 52   # ..of one each year, at the end of the training weeks
+N_TREES = 500   # trees in the random forest
 N_PERMUTATIONS = 1000
 RANDOM_SEED = 2026
 
@@ -153,3 +156,4 @@ assert list(SNB_RANGE_CHANGE_DATES) == sorted(SNB_RANGE_CHANGE_DATES), "SNB date
 assert SNB_RANGE_CHANGE_DATES[-1] < SNB_POLICY_RATE_START, "Range changes precede the policy rate"
 assert len(set(FEATURES)) == len(FEATURES), "Duplicate feature name"
 assert TARGET not in FEATURES, "The target cannot be a feature"
+assert 0 < HOLDOUT_FRACTION < 0.5, "The hold-out must be a minority of the weeks"
