@@ -318,3 +318,116 @@ def plot_correlations(corr, title="Correlations between the model inputs (traini
     bar.set_label("Correlation")
     ax.set_title(title)
     return fig
+
+
+# ---------------------------------------------------------------------------
+# 4. Model figures (05_models)
+# ---------------------------------------------------------------------------
+def plot_walk_forward_scheme(index, n_train, n_folds, weeks, title="Walk-forward tuning on the training weeks, then one final test on the hold-out"):
+    """One row per fold. Training weeks, validation block. Last row: final fit and hold-out."""
+    dates = mdates.date2num(index)
+    width = lambda a, b: dates[b - 1] - dates[a] + 7        # span of weeks a..b-1, in days
+    first_val = n_train - n_folds * weeks
+
+    fig, ax = plt.subplots(figsize=(7, 3.6))
+    rows = []
+    for k in range(n_folds):
+        start = first_val + k * weeks
+        rows.append((f"Fold {k + 1}", [(0, start, AXIS), (start, start + weeks, COLORS["reference"])]))
+    rows.append(("Final test", [(0, n_train, AXIS), (n_train, len(index), INK)]))
+    for y, (label, spans) in enumerate(reversed(rows)):
+        for a, b, color in spans:
+            ax.broken_barh([(dates[a], width(a, b))], (y - 0.35, 0.7), color=color, linewidth=0)
+    ax.set_yticks(range(len(rows)), [label for label, _ in reversed(rows)])
+    ax.xaxis_date()
+    ax.grid(axis="y", visible=False)
+    ax.grid(axis="x", color=GRID)
+    handles = [mpl.patches.Patch(color=AXIS, label="Training weeks"),
+               mpl.patches.Patch(color=COLORS["reference"], label=f"Validation ({weeks} weeks)"),
+               mpl.patches.Patch(color=INK, label="Hold-out (scored once)")]
+    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=3)
+    ax.set_title(title)
+    return fig
+
+
+def _model_grid(names):
+    """2x2 small multiples, one panel per model. In a fixed order."""
+    fig, axes = plt.subplots(2, 2, figsize=(7, 6), sharex=True, sharey=True)
+    return fig, dict(zip(names, axes.flat))
+
+
+def plot_roc(y_true, probas, persistence, labels, title="ROC curves on the hold-out weeks"):
+    """ROC curve of each model, with chance (diagonal) and the persistence benchmark (dot)."""
+    from sklearn.metrics import roc_auc_score, roc_curve
+
+    fig, axes = _model_grid(list(probas))
+    fpr_p = ((persistence == 1) & (y_true == 0)).sum() / (y_true == 0).sum()
+    tpr_p = ((persistence == 1) & (y_true == 1)).sum() / (y_true == 1).sum()
+    for name, ax in axes.items():
+        fpr, tpr, _ = roc_curve(y_true, probas[name])
+        ax.plot([0, 1], [0, 1], color=MUTED, linestyle=(0, (6, 4)), linewidth=1, label="Chance")
+        ax.plot(fpr, tpr, color=INK, linewidth=1.6, drawstyle="steps-post", label="Model")
+        ax.plot(fpr_p, tpr_p, linestyle="none", label="Persistence benchmark", **_marker(COLORS["reference"]))
+        ax.set_title(f"{labels[name]} (AUC {roc_auc_score(y_true, probas[name]):.3f})", fontsize=9)
+        ax.set_aspect("equal")
+        ax.grid(axis="x", color=GRID)
+    for ax in list(axes.values())[2:]:
+        ax.set_xlabel("False positive rate")
+    for ax in list(axes.values())[::2]:
+        ax.set_ylabel("True positive rate")
+    handles, names = next(iter(axes.values())).get_legend_handles_labels()
+    fig.legend(handles, names, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.02))
+    fig.suptitle(title, x=0.01, ha="left", fontweight="bold", fontsize=10)
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    return fig
+
+
+def plot_permutations(results, labels, title="Permutation test: real hold-out AUC vs AUCs with shuffled outcomes"):
+    """Histogram of shuffled AUCs (no signal) with the real AUC of each model."""
+    fig, axes = _model_grid(list(results))
+    for name, ax in axes.items():
+        real, shuffled, p_value = results[name]
+        ax.hist(shuffled, bins=30, color=MUTED, edgecolor="white", linewidth=0.5)
+        ax.axvline(real, color=INK, linewidth=1.8)
+        ax.axvline(0.5, color=INK_2, linestyle=(0, (6, 4)), linewidth=1)
+        ax.set_title(f"{labels[name]}: AUC {real:.3f}, p = {p_value:.3f}", fontsize=9)
+    for ax in list(axes.values())[2:]:
+        ax.set_xlabel("AUC")
+    for ax in list(axes.values())[::2]:
+        ax.set_ylabel("Shuffles")
+    fig.suptitle(title, x=0.01, ha="left", fontweight="bold", fontsize=10)
+    fig.tight_layout()
+    return fig
+
+
+def plot_importance(table, labels, title="Permutation importance on the hold-out (drop in AUC when an input is shuffled)"):
+    """Lollipop chart. One panel per model, one row per input, sorted by average importance."""
+    order = table.mean(axis=1).sort_values().index
+    fig, axes = plt.subplots(1, table.shape[1], figsize=(7, 3.4), sharey=True, sharex=True)
+    for ax, name in zip(axes, table.columns):
+        values = table.loc[order, name]
+        y = range(len(order))
+        ax.axvline(0, color=AXIS, linewidth=1)
+        ax.hlines(y, 0, values, color=MUTED, linewidth=1.2)
+        ax.plot(values, y, linestyle="none", **_marker(INK))
+        ax.set_title(labels[name], fontsize=8.5)
+        ax.grid(axis="y", visible=False)
+        ax.grid(axis="x", color=GRID)
+        ax.tick_params(axis="x", labelsize=7.5)
+    axes[0].set_yticks(range(len(order)), [FEATURE_LABELS.get(f, f) for f in order])
+    fig.suptitle(title, x=0.01, ha="left", fontweight="bold", fontsize=10)
+    fig.tight_layout()
+    return fig
+
+
+def plot_tree_model(tree, features, title="Decision tree selected by walk-forward tuning"):
+    """The fitted tree (first levels only) with readable input names."""
+    from sklearn.tree import plot_tree
+
+    fig, ax = plt.subplots(figsize=(9, 4.8))
+    plot_tree(tree, feature_names=[FEATURE_LABELS.get(f, f) for f in features],
+              class_names=["Cyclical wins", "Defensive wins"], max_depth=3,
+              filled=False, impurity=False, proportion=True, rounded=True,
+              precision=3, fontsize=7, ax=ax)
+    ax.set_title(title)
+    return fig
