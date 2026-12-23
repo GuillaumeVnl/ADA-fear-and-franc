@@ -92,7 +92,7 @@ def walk_forward_predictions(name, X, y, first, step=config.VALIDATION_WEEKS, in
     
     return pd.concat(blocks)
 
-def walk_forwaard_scores(predictions):
+def walk_forward_scores(predictions):
     """Scores of the pooled out-of-sample predictions of walk_forward_predictions."""
     y, proba, pred = predictions["y"], predictions["proba"], predictions["pred"]
     return {

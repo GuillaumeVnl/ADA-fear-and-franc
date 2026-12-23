@@ -47,9 +47,9 @@ def make_model(name):
 # Small grids on purpose. With a weak signal, large grids mostly fit noise.
 GRIDS = {
     "logit": {"model__C": [0.01, 0.1, 1, 10]},                                                          # inverse strength of the L2 penalty  
-    "tree": {"model__max_depth": [2, 3, 4, 5], "model__min_sample_leaf": [20, 50]},
-    "random_forest": {"model__max_depth": [3, 5, None], "model__min_sample_leaf": [10, 30]},
-    "mlp": {"model__hidden_layer_sizes": [(8,), (16,)], "model_alpha": [0.001, 0.01, 0.1, 1.0]},        # L2 penalty on the weights
+    "tree": {"model__max_depth": [2, 3, 4, 5], "model__min_samples_leaf": [20, 50]},
+    "random_forest": {"model__max_depth": [3, 5, None], "model__min_samples_leaf": [10, 30]},
+    "mlp": {"model__hidden_layer_sizes": [(8,), (16,)], "model__alpha": [0.001, 0.01, 0.1, 1.0]},        # L2 penalty on the weights
 }
 assert set(GRIDS) == set(config.MODELS) == set(NAMES) == set(SHORT_NAMES), "One grid and names per model"
 
