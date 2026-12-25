@@ -6,7 +6,7 @@ Code written with the assistance of Claude (Anthropic, Claude Opus 5.5). Typed, 
 import numpy as np
 import pandas as pd
 from sklearn.inspection import permutation_importance
-from sklearn.metrics import accuracy_score, balanced_accuracy_score, roc_auc_score, f1_score
+from sklearn.metrics import accuracy_score, balanced_accuracy_score, confusion_matrix, f1_score, precision_score, recall_score, roc_auc_score
 
 import config
 import models
@@ -103,3 +103,19 @@ def walk_forward_scores(predictions):
         "share_predicted_1": pred.mean(),
         "weeks": len(predictions),
     }
+
+
+# ---------------------------------------------------------------------------
+# 6. Confusion matrix, precision and recall (course, lecture 6)
+# ---------------------------------------------------------------------------
+def confusion_table(y_true, probas, threshold):
+    """One row per model -> The four cells of the confusion matrix, precision and recall."""
+    rows = {}
+    for name, proba in probas.items():
+        pred = classify(proba, threshold)
+        tn, fp, fn, tp = confusion_matrix(y_true, pred, labels=[0, 1]).ravel()
+        rows[name] = {"TP": tp, "FP": fp, "FN": fn, "TN": tn,
+                      "precision": precision_score(y_true, pred, zero_division=0),
+                      "recall": recall_score(y_true, pred, zero_division=0)}
+    table = pd.DataFrame(rows).T
+    return table.astype({"TP": int, "FP": int, "FN": int, "TN": int})
