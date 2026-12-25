@@ -108,6 +108,12 @@ CRISIS_WINDOWS = {
 # Robustness only -> data-driven regimes (Gaussian mixture), fitted on training data only
 N_REGIME_CLUSTERS = 2     # calm vs stress
 
+MAX_CLUSTERS = 4            # the BIC compares 1 to 4 regimes
+
+# Robustness only (permutation by blocks and other random seeds)
+BLOCK_LENGTHS = (4, 13)     # one month is for the averages and one quarter is for the rate
+N_SEEDS = 10                # refits of the forest and the MLP with other seeds
+
 # ---------------------------------------------------------------------------
 # 5. Feature construction
 # ---------------------------------------------------------------------------

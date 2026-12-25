@@ -119,3 +119,12 @@ def confusion_table(y_true, probas, threshold):
                       "recall": recall_score(y_true, pred, zero_division=0)}
     table = pd.DataFrame(rows).T
     return table.astype({"TP": int, "FP": int, "FN": int, "TN": int})
+
+
+# ---------------------------------------------------------------------------
+# 7. What the AUC looks like without any signal
+# ---------------------------------------------------------------------------
+def auc_sd(n, share=0.49):
+    """Standard deviation of the AUC on n independent weeks when there is no signal."""
+    n1, n0 = n * share, n * (1 - share)
+    return np.sqrt((n + 1) / (12 * n1 * n0))
