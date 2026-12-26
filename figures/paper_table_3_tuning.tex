@@ -1,0 +1,11 @@
+\begin{table}[htbp]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Selected hyperparameters, with the mean and standard deviation of the validation AUC over the 8 yearly blocks}\label{tab:paper_table_3_tuning}
+\begin{tabular}{llrr} \hline
+Model & Selected values & Mean AUC & Std. dev. \\ \hline
+Logistic regression & C = 0.1 & 0.534 & 0.082 \\
+Decision tree & max\_depth = 4, min\_samples\_leaf = 20 & 0.518 & 0.064 \\
+Random forest & max\_depth = 5, min\_samples\_leaf = 30 & 0.543 & 0.070 \\
+Neural network (MLP) & alpha = 0.001, hidden\_layer\_sizes = (8,) & 0.553 & 0.064 \\ \hline
+\end{tabular}
+\end{table}

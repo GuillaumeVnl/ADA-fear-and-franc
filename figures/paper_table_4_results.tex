@@ -1,0 +1,13 @@
+\begin{table}[htbp]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Results on the 176 hold-out weeks; WF AUC: full walk-forward (592 weeks)}\label{tab:paper_table_4_results}
+\begin{tabular}{lrrrrrrr} \hline
+Model & AUC & p-value & Bal. acc. & F1 & Precision & Recall & WF AUC \\ \hline
+Logistic regression & 0.498 & 0.522 & 0.498 & 0.611 & 0.493 & 0.805 & 0.466 \\
+Decision tree & 0.549 & 0.132 & 0.551 & 0.533 & 0.549 & 0.517 & 0.485 \\
+Random forest & 0.529 & 0.269 & 0.511 & 0.488 & 0.506 & 0.471 & 0.519 \\
+Neural network (MLP) & 0.508 & 0.430 & 0.470 & 0.400 & 0.456 & 0.356 & 0.532 \\
+Majority class & 0.500 & -- & 0.500 & 0.000 & 0.000 & 0.000 & -- \\
+Persistence & 0.517 & -- & 0.517 & 0.509 & 0.512 & 0.506 & -- \\ \hline
+\end{tabular}
+\end{table}

@@ -1,0 +1,22 @@
+file,produced_by,used_in
+audit_betas.pdf,02_data_audit,Data set
+audit_fx_date_shift.pdf,02_data_audit,Data set
+audit_rolling_betas.pdf,02_data_audit,repository only
+audit_snb_vs_saron.pdf,02_data_audit,repository only
+audit_spinoffs.pdf,02_data_audit,repository only
+explore_correlations.pdf,04_explore,repository only
+explore_cumulative.pdf,04_explore,Data set
+explore_predictors.pdf,04_explore,Data set
+explore_rolling_share.pdf,04_explore,repository only
+models_importance.pdf,05_models,repository only
+models_permutations.pdf,05_models,Results
+models_roc.pdf,05_models,repository only
+models_walk_forward_scheme.pdf,05_models,Methodology
+robustness_auc.pdf,06_robustness,Results
+robustness_regimes.pdf,06_robustness,repository only
+robustness_strategies.pdf,06_robustness,Results
+paper_table_1_baskets.tex,07_figures_tables,paper
+paper_table_2_descriptive.tex,07_figures_tables,paper
+paper_table_3_tuning.tex,07_figures_tables,paper
+paper_table_4_results.tex,07_figures_tables,paper
+paper_table_5_economic.tex,07_figures_tables,paper
