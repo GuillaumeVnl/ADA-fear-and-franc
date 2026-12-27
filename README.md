@@ -36,11 +36,13 @@ Run them **in this order**, each time with *Restart* and *Run All*:
 | `06_robustness` | Repeats the analysis with other choices | Figures `robustness_*` |
 | `07_figures_tables` | Prepares the tables and lists the figures of the paper | `paper_table_*.tex` |
 
-**Running time:** about 5 minutes in total on a laptop.
+**Running time:** about 5 minutes in total on my laptop and about 15 minutes on Nuvolos.
 
 **How to check that it worked:**
 - `01_get_data` prints `Same data as the original download.`
 - `07_figures_tables` prints `True` twice and `Paper figures missing: []`
+
+The MLP can change slightly from one computer to another because of rounding. On Nuvolos its hold-out AUC is 0.509 instead of 0.508. The AUCs of the three other models are the same and so is the conclusion.
 
 All figures and tables are saved in `figures/`. The file `figures/index_figures_tables.csv` says which notebook produces each of them.
 
