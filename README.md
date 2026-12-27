@@ -2,7 +2,7 @@
 
 Semester project, Advanced Data Analytics, HEC Lausanne, Autumn 2026. Author: Guillaume Vanolli.
 
-This project tests whether EUR/CHF, the VIX and the SNB policy rate help to predic the weeks in which Swiss defensive stocks beat cyclical ones (2010 to October 2026).
+This project tests whether EUR/CHF, the VIX and the SNB policy rate help to predict the weeks in which Swiss defensive stocks beat cyclical ones (2010 to October 2026).
 Four models are compared and none of them does significantly better than chance. The full study is in [`paper_ada2026_vanolli.pdf`](paper_ada2026_vanolli.pdf).
 
 ## 1. Install
