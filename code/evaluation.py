@@ -115,9 +115,7 @@ def confusion_table(y_true, probas, threshold):
     for name, proba in probas.items():
         pred = classify(proba, threshold)
         tn, fp, fn, tp = confusion_matrix(y_true, pred, labels=[0, 1]).ravel()
-        rows[name] = {"TP": tp, "FP": fp, "FN": fn, "TN": tn,
-                      "precision": precision_score(y_true, pred, zero_division=0),
-                      "recall": recall_score(y_true, pred, zero_division=0)}
+        rows[name] = {"TP": tp, "FP": fp, "FN": fn, "TN": tn, "precision": precision_score(y_true, pred, zero_division=0), "recall": recall_score(y_true, pred, zero_division=0)}
     table = pd.DataFrame(rows).T
     return table.astype({"TP": int, "FP": int, "FN": int, "TN": int})
 

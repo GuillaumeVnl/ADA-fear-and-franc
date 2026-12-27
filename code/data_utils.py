@@ -50,8 +50,7 @@ def download_yahoo(tickers, start, end):
     a warning in that case, which is too easy to miss.
     """
     tickers = list(tickers)
-    raw = yf.download(tickers, start=start, end=end,
-                      auto_adjust=True, progress=False)
+    raw = yf.download(tickers, start=start, end=end, auto_adjust=True, progress=False)
     close = raw["Close"]
     if isinstance(close, pd.Series):            # happens with a single ticker
         close = close.to_frame(name=tickers[0])
@@ -107,11 +106,8 @@ def extreme_days(prices):
 def download_ecb_eurchf(start, end):
     """Daily ECB reference rate (CHF per 1 EUR), fixed around 14:10 CET."""
     flow, key = config.ECB_EURCHF_SERIES.split(".", 1)
-    text = fetch_text(ECB_API + flow + "/" + key,
-                      params={"format": "csvdata",
-                              "startPeriod": start, "endPeriod": end})
-    df = pd.read_csv(io.StringIO(text), usecols=["TIME_PERIOD", "OBS_VALUE"],
-                     parse_dates=["TIME_PERIOD"])
+    text = fetch_text(ECB_API + flow + "/" + key, params={"format": "csvdata", "startPeriod": start, "endPeriod": end})
+    df = pd.read_csv(io.StringIO(text), usecols=["TIME_PERIOD", "OBS_VALUE"], parse_dates=["TIME_PERIOD"])
     eurchf = df.set_index("TIME_PERIOD")["OBS_VALUE"].sort_index()
     return eurchf.to_frame(name="EURCHF")
 
@@ -151,12 +147,10 @@ def build_snb_rate(official, daily):
     window = mid.loc[first_month:]
     cube_months = [first_month] + list(window[window.diff() != 0].index[1:])
     listed_months = [d[:7] for d in config.SNB_RANGE_CHANGE_DATES]
-    assert cube_months == listed_months, (
-        f"SNB cube changes {cube_months} do not match listed dates {listed_months}")
+    assert cube_months == listed_months, (f"SNB cube changes {cube_months} do not match listed dates {listed_months}")
 
     # One step per announcement day, level read from the cube
-    steps = pd.Series({pd.Timestamp(d): mid.loc[d[:7]]
-                       for d in config.SNB_RANGE_CHANGE_DATES})
+    steps = pd.Series({pd.Timestamp(d): mid.loc[d[:7]] for d in config.SNB_RANGE_CHANGE_DATES})
 
     # Daily SNB policy rate from its first day on
     policy = daily["LZ"].dropna()

@@ -231,10 +231,7 @@ def plot_cumulative(baskets, vix_high, holdout_start, title="Cumulative performa
 def plot_predictors(eurchf, vix, snb, floor, title="The three predictors, weekly values used by the models"):
     """Small multiples: EUR/CHF, VIX and SNB rate on a shared time axis."""
     fig, axes = plt.subplots(3, 1, figsize=(7, 5.6), sharex=True)
-    panels = [
-        (eurchf, "EUR/CHF (ECB, Friday)", "CHF per EUR", None),
-        (vix, f"VIX (Thursday close), dashed line = threshold {config.VIX_THRESHOLD:.0f}", "Index points", config.VIX_THRESHOLD), (snb, "SNB rate (Friday)", "Percent", 0.0),
-    ]
+    panels = [(eurchf, "EUR/CHF (ECB, Friday)", "CHF per EUR", None), (vix, f"VIX (Thursday close), dashed line = threshold {config.VIX_THRESHOLD:.0f}", "Index points", config.VIX_THRESHOLD), (snb, "SNB rate (Friday)", "Percent", 0.0),]
     for ax, (series, name, unit, line) in zip(axes, panels):
         ax.plot(series, color=INK, linewidth=1.2, drawstyle="steps-post" if series is snb else "default")
         if line is not None:
@@ -310,9 +307,8 @@ def plot_walk_forward_scheme(index, n_train, n_folds, weeks, title="Walk-forward
     ax.xaxis_date()
     ax.grid(axis="y", visible=False)
     ax.grid(axis="x", color=GRID)
-    handles = [mpl.patches.Patch(color=AXIS, label="Training weeks"),
-               mpl.patches.Patch(color=COLORS["reference"], label=f"Validation ({weeks} weeks)"),
-               mpl.patches.Patch(color=INK, label="Hold-out (scored once)")]
+    legend = {"Training weeks": AXIS, f"Validation ({weeks} weeks)": COLORS["reference"], "Hold-out (scored once)": INK}
+    handles = [mpl.patches.Patch(color=color, label=label) for label, color in legend.items()]
     ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=3)
     ax.set_title(title)
     return fig
