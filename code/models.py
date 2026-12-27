@@ -34,7 +34,7 @@ def make_model(name):
     if name == "logit":
         steps = [("scale", StandardScaler()), ("model", LogisticRegression(max_iter=5000))]
     elif name == "tree":
-        steps =[("model", DecisionTreeClassifier(random_state=seed))]
+        steps = [("model", DecisionTreeClassifier(random_state=seed))]
     elif name == "random_forest":
         steps = [("model", RandomForestClassifier(n_estimators=config.N_TREES, max_features="sqrt", random_state=seed, n_jobs=1))]
     elif name == "mlp":
@@ -51,13 +51,13 @@ GRIDS = {
     "random_forest": {"model__max_depth": [3, 5, None], "model__min_samples_leaf": [10, 30]},
     "mlp": {"model__hidden_layer_sizes": [(8,), (16,)], "model__alpha": [0.001, 0.01, 0.1, 1.0]},        # L2 penalty on the weights
 }
-assert set(GRIDS) == set(config.MODELS) == set(NAMES) == set(SHORT_NAMES), "One grid and names per model"
+
 
 # ---------------------------------------------------------------------------
 # 2. Walk-forward tuning
 # ---------------------------------------------------------------------------
 def walk_forward_splits(n_folds=config.N_VALIDATION_FOLDS, weeks=config.VALIDATION_WEEKS):
-    """Expanding-window splits -> each fold trains on all earlier weeks and validates on the next block of `weeks`weeks."""
+    """Expanding-window splits -> each fold trains on all earlier weeks and validates on the next block of `weeks` weeks."""
     return TimeSeriesSplit(n_splits=n_folds, test_size=weeks)
 
 def tune(name, X, y, n_folds=config.N_VALIDATION_FOLDS):

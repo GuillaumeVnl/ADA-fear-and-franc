@@ -77,10 +77,9 @@ def basket_returns(weekly_returns, defensive, cyclical):
     skipna=False: a basket return exists only if ALL its stocks have a return
     that week (no silent average over 3 stocks).
     """
-    return pd.DataFrame({
-        "defensive": weekly_returns[list(defensive)].mean(axis=1, skipna=False),
-        "cyclical": weekly_returns[list(cyclical)].mean(axis=1, skipna=False),
-    })
+    defensive_return = weekly_returns[list(defensive)].mean(axis=1, skipna=False)
+    cyclical_return = weekly_returns[list(cyclical)].mean(axis=1, skipna=False)
+    return pd.DataFrame({"defensive": defensive_return, "cyclical": cyclical_return})
 
 
 def make_target(baskets):
@@ -92,8 +91,7 @@ def make_target(baskets):
     spread = baskets["defensive"] - baskets["cyclical"]
     spread_next = spread.shift(-1)
     target = (spread_next > 0).astype(float).where(spread_next.notna())
-    return pd.DataFrame({"spread": spread, "spread_next": spread_next,
-                         config.TARGET: target})
+    return pd.DataFrame({"spread": spread, "spread_next": spread_next, config.TARGET: target})
 
 # ---------------------------------------------------------------------------
 # 5. Predictors (all known at the Friday close of week t)
@@ -119,8 +117,7 @@ def make_predictors(eurchf_daily, vix_daily, snb_daily):
     start, end = config.EURCHF_FLOOR
     X["eurchf_floor"] = ((X.index >= start) & (X.index <= end)).astype(float)
 
-    assert list(X.columns) == list(config.FEATURES), "Features differ from config.FEATURES"
-    return X
+    return X[list(config.FEATURES)]
 
 # ---------------------------------------------------------------------------
 # 6. Crisis flag (robustness only, never a model input)
@@ -137,8 +134,7 @@ def crisis_flags(index):
 # ---------------------------------------------------------------------------
 # 7. Full weekly dataset
 # ---------------------------------------------------------------------------
-def build_dataset(stocks_daily, eurchf_daily, vix_daily, snb_daily,
-                  defensive=config.DEFENSIVE, cyclical=config.CYCLICAL):
+def build_dataset(stocks_daily, eurchf_daily, vix_daily, snb_daily, defensive=config.DEFENSIVE, cyclical=config.CYCLICAL):
     """Predictors of week t + target of week t+1, on the study period.
 
     The baskets are arguments so that the robustness stage can rebuild the

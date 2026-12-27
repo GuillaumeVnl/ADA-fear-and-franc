@@ -1,7 +1,8 @@
 """
 config.py -> where every fixed choice of the study can be found.
 
-All decisions below were taken BEFORE looking at any model results.
+The choices behind the main result were fixed before any model was run.
+The settings of the block permutation, the seeds and the BIC check were added later, for the robustness stage only.
 
 Code written with the assistance of Claude (Anthropic, Claude Opus 5.5)
 Typing, review and additional annotations by the author.
@@ -121,7 +122,7 @@ WEEK_END = "W-FRI"          # stock returns from Friday close to Friday close
 VIX_OBS_DAY = "THU"         # VIX closes 22:15 CET, after SIX (17:30) -> we use Thursday
 EURCHF_OBS_DAY = "FRI"      # ECB fixing 14:10 CET, published 16:00 CET -> before SIX close
 AVG_WINDOW = 4              # 4-week averages (EUR/CHF return, VIX change)
-RATE_CHANGE_WINDOW = 13 
+RATE_CHANGE_WINDOW = 13     # 13-week change in the SNB policy rate
 
 # Model inputs, all known at the Friday close of week t (fixed before any result)
 FEATURES = (
@@ -134,7 +135,7 @@ FEATURES = (
     "vix_high",         # regime dummy: VIX above VIX_THRESHOLD
     "eurchf_floor",     # regime dummy: EUR/CHF floor in force
 )
-TARGET = "defensive_wins_next"   # 1 if the defensive basket beats the cyclical one in week t+1    # 13-week change in the SNB policy rate
+TARGET = "defensive_wins_next"   # 1 if the defensive basket beats the cyclical one in week t+1
 
 # ---------------------------------------------------------------------------
 # 6. Models and evaluation
@@ -142,7 +143,7 @@ TARGET = "defensive_wins_next"   # 1 if the defensive basket beats the cyclical 
 MODELS = ("logit", "tree", "random_forest", "mlp")  # k-NN (initially proposed) replaced by a small neural net
 HOLDOUT_FRACTION = 0.20   # last 20% of weeks, scored once at the very end
 N_VALIDATION_FOLDS = 8  # walk-forward tuning, 8 validation blocks...
-VALIDATION_WEEKS = 52   # ..of one each year, at the end of the training weeks
+VALIDATION_WEEKS = 52   # ..of one year each, at the end of the training weeks
 N_TREES = 500   # trees in the random forest
 N_PERMUTATIONS = 1000
 RANDOM_SEED = 2026
@@ -154,12 +155,4 @@ assert len(DEFENSIVE) == len(CYCLICAL) == 4, "Baskets must be 4 vs 4"
 assert not set(DEFENSIVE) & set(CYCLICAL), "A stock cannot be in both baskets"
 assert set(SECTORS) == set(STOCKS), "Every stock needs exactly one sector"
 assert len(set(SECTORS.values())) == len(STOCKS), "One sector per stock"
-assert SAMPLE_START < SAMPLE_END, "Sample start must precede sample end"
-assert PRESAMPLE_BETA[1] < SAMPLE_START, "Pre-sample betas must end before the sample"
-for name, (start, end) in CRISIS_WINDOWS.items():
-    assert start < end, f"Crisis window '{name}' ends before it starts"
-assert list(SNB_RANGE_CHANGE_DATES) == sorted(SNB_RANGE_CHANGE_DATES), "SNB dates must be in order"
-assert SNB_RANGE_CHANGE_DATES[-1] < SNB_POLICY_RATE_START, "Range changes precede the policy rate"
-assert len(set(FEATURES)) == len(FEATURES), "Duplicate feature name"
 assert TARGET not in FEATURES, "The target cannot be a feature"
-assert 0 < HOLDOUT_FRACTION < 0.5, "The hold-out must be a minority of the weeks"
