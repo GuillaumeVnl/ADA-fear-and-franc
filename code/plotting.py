@@ -6,7 +6,7 @@ Colours: slots 1-3 of a colour-vision-deficiency-checked categorical palette
 de-emphasised or excluded data. Every figure is saved twice in figures/:
 PDF for the paper, PNG for the video.
 
-Code written with the assistance of Claude (Anthropic, Claude Opus 5.5); Reviewed and annotated by the author.
+Code written with the assistance of Claude (Anthropic, Claude Opus 5.5); Review and additional annotations by the author.
 """
 import matplotlib as mpl
 import matplotlib.dates as mdates

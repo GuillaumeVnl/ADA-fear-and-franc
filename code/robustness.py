@@ -5,7 +5,7 @@ Every check follows the same recipe: change ONE choice (weeks, baskets, regime
 definition, seed), run the protocol of 05_models again, compare the AUCs.
 
 Code written with the assistance of Claude (Anthropic, Claude Opus 5.6).
-Typed, reviewed and annotated by the author.
+Typing, review and additional annotations by the author.
 """
 
 import numpy as np

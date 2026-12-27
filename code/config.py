@@ -4,7 +4,7 @@ config.py -> where every fixed choice of the study can be found.
 All decisions below were taken BEFORE looking at any model results.
 
 Code written with the assistance of Claude (Anthropic, Claude Opus 5.5)
-Typed, reviewed and annotated by the author.
+Typing, review and additional annotations by the author.
 """
 from pathlib import Path
 

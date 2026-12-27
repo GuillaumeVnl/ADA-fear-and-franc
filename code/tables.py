@@ -1,7 +1,7 @@
 """
 tables.py turns a DataFrame into a LaTeX table for the paper.
 
-Code written with the assistance of Claude (Anthropic, Claude Opus 5.6). Typed, reviewed and annotated by the author.
+Code written with the assistance of Claude (Anthropic, Claude Opus 5.6). Typing, review and additional annotations by the author.
 """
 import pandas as pd
 

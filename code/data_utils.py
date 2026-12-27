@@ -8,7 +8,7 @@ Three sources:
   - SNB data portal (for policy rate and former Libor target range).
 
 Code written with the assistance of Claude (Anthropic, Claude Opus 5.5);
-typed, reviewed and annotated by the author.
+Typing, review and additional annotations by the author.
 """
 import io
 

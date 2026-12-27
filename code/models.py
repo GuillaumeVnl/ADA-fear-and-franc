@@ -3,7 +3,7 @@ models.py contains the four classifiers, their hyperparameter grids and the walk
 
 Every model is a scikit-learn Pipeline whose last step is called "model" so that all grids use the same parameter names (model__<parameter>). Scaling is included in the pipeline where the model needs it (logit, MLP). The scaler is then fitted on the training part of each fold only, never on validation or hold-out weeks.
 
-Code written with the assistance of Claude (Anthropic, Claude Opus 5.5). Typed, reviewed and annotated by the author.
+Code written with the assistance of Claude (Anthropic, Claude Opus 5.5). Typing, review and additional annotations by the author.
 """
 
 from sklearn.ensemble import RandomForestClassifier

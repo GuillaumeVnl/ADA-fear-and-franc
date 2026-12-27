@@ -5,7 +5,7 @@ PART 1. Weekly returns and market betas (used by the data audit).
 PART 2: baskets, target, predictors and the full weekly dataset (03_build_dataset),
         and the chronological hold-out split (used from 04_explore on).
 Code written with the assistance of Claude (Anthropic, Claude Opus 5.5);
-typed, reviewed and annotated by the author.
+Typing, review and additional annotations by the author.
 """
 import numpy as np
 import pandas as pd
@@ -65,7 +65,7 @@ def weekly_on_or_before(daily, weekday):
     "THU" for the VIX (closes after SIX), "FRI" for the ECB fixing.
     If that day is a holiday, the last earlier day of the same week is used.
     """
-    keep = daily.index.dayofweek <= WEEKDAYS.index(weekday)
+    keep = daily.index.day_of_week <= WEEKDAYS.index(weekday)
     return weekly_last(daily.loc[keep])
 
 # ---------------------------------------------------------------------------

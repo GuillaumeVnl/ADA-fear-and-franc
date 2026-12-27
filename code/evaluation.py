@@ -1,7 +1,8 @@
 """
 evaluation.py consists of metrics, benchmarks, permutation test, variable importance and the full walk-forward evaluation.
 
-Code written with the assistance of Claude (Anthropic, Claude Opus 5.5). Typed, reviewed and annotated by the author.
+Code written with the assistance of Claude (Anthropic, Claude Opus 5.5). Typing, review and additional annotations by the author.
+
 """
 import numpy as np
 import pandas as pd
