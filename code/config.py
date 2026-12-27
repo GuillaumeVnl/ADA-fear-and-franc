@@ -25,7 +25,7 @@ SAMPLE_END = "2026-10-31"       # last week used in the analysis
 DOWNLOAD_END = "2026-11-01"     # yfinance excludes the end date -> data up to 31.10.26
 
 # Betas measured BEFORE the sample, so that the basket classification
-# can be checked withoud using any ingormation from 2010-2026
+# can be checked without using any information from 2010-2026
 AUDIT_DOWNLOAD_START = "2005-01-01"
 PRESAMPLE_BETA = ("2005-01-01", "2009-12-31")
 ROLLING_BETA_WEEKS = 104    # 2 year rolling window for time-varying betas

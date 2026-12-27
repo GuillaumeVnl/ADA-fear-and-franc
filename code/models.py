@@ -1,5 +1,5 @@
 """
-modely.py contains the four classifiers, their hyperparameter grids and the walk-forward tuning.
+models.py contains the four classifiers, their hyperparameter grids and the walk-forward tuning.
 
 Every model is a scikit-learn Pipeline whose last step is called "model" so that all grids use the same parameter names (model__<parameter>). Scaling is included in the pipeline where the model needs it (logit, MLP). The scaler is then fitted on the training part of each fold only, never on validation or hold-out weeks.
 
@@ -29,7 +29,7 @@ SHORT_NAMES = {"logit": "Logit", "tree": "Tree", "random_forest": "Forest", "mlp
 
 
 def make_model(name):
-    """An untuned pipeline for on of config.MODELS."""
+    """An untuned pipeline for one of config.MODELS."""
     seed = config.RANDOM_SEED
     if name == "logit":
         steps = [("scale", StandardScaler()), ("model", LogisticRegression(max_iter=5000))]
